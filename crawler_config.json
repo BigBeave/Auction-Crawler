@@ -1,0 +1,241 @@
+{
+  "app_version": "3.0.0",
+  "scanner_enabled": true,
+  "ntfy_topic": "robinhood_agentic_beavers_2026",
+  "global_max_minutes_left": 30,
+  "global_max_hours_left": 0.5,
+  "max_melt_ratio": 0.75,
+  "scan_interval_seconds": 180,
+  "auto_send_ntfy": false,
+  "ntfy_mode": "under_melt_only",
+  "sources": {
+    "goodwill": true,
+    "ebay": true
+  },
+  "exclude_keywords": [
+    "broken",
+    "for parts",
+    "empty box",
+    "box only",
+    "replica",
+    "faux",
+    "epns",
+    "silverplate",
+    "silver plated",
+    "gold plated",
+    "gold tone",
+    "silver tone",
+    "gold filled",
+    "vermeil",
+    "plated",
+    "clad"
+  ],
+  "rules": [
+    {
+      "id": "silver_925",
+      "name": "925 Sterling Silver",
+      "query": "925 silver",
+      "category_type": "metal",
+      "metal": "silver",
+      "purity": 0.925,
+      "max_price": 250,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "require_under_melt": true,
+      "max_melt_ratio": 0.75,
+      "enabled": true
+    },
+    {
+      "id": "sterling_silver",
+      "name": "Sterling Silver (Marked)",
+      "query": "sterling silver",
+      "category_type": "metal",
+      "metal": "silver",
+      "purity": 0.925,
+      "max_price": 300,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "require_under_melt": true,
+      "max_melt_ratio": 0.75,
+      "enabled": true
+    },
+    {
+      "id": "gold_24k",
+      "name": "24K Fine Gold",
+      "query": "24k gold",
+      "category_type": "metal",
+      "metal": "gold",
+      "purity": 0.999,
+      "max_price": 800,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "require_under_melt": true,
+      "max_melt_ratio": 0.75,
+      "enabled": true
+    },
+    {
+      "id": "gold_18k",
+      "name": "18K Solid Gold",
+      "query": "18k gold",
+      "category_type": "metal",
+      "metal": "gold",
+      "purity": 0.75,
+      "max_price": 600,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "require_under_melt": true,
+      "max_melt_ratio": 0.75,
+      "enabled": true
+    },
+    {
+      "id": "lululemon",
+      "name": "Lululemon",
+      "query": "lululemon",
+      "category_type": "brand",
+      "max_price": 25,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "alo_yoga",
+      "name": "Alo Yoga",
+      "query": "alo yoga",
+      "category_type": "brand",
+      "max_price": 25,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "rolex",
+      "name": "Rolex Watch",
+      "query": "rolex",
+      "category_type": "luxury",
+      "max_price": 1500,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "gucci",
+      "name": "Gucci",
+      "query": "gucci",
+      "category_type": "luxury",
+      "max_price": 120,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "fender_guitar",
+      "name": "Fender Guitar",
+      "query": "fender guitar",
+      "category_type": "guitar",
+      "max_price": 200,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "gibson_guitar",
+      "name": "Gibson Guitar",
+      "query": "gibson guitar",
+      "category_type": "guitar",
+      "max_price": 350,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "alvarez_guitar",
+      "name": "Alvarez Guitar",
+      "query": "alvarez guitar",
+      "category_type": "guitar",
+      "max_price": 120,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "dangelico_guitar",
+      "name": "D'Angelico Guitar",
+      "query": "d'angelico guitar",
+      "category_type": "guitar",
+      "max_price": 220,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "louis_vuitton",
+      "name": "Louis Vuitton",
+      "query": "louis vuitton",
+      "category_type": "luxury",
+      "max_price": 200,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "coach",
+      "name": "Coach Bag / Leather",
+      "query": "coach bag",
+      "category_type": "luxury",
+      "max_price": 35,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "prada",
+      "name": "Prada",
+      "query": "prada",
+      "category_type": "luxury",
+      "max_price": 120,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "homage",
+      "name": "Homage Apparel",
+      "query": "homage shirt",
+      "category_type": "brand",
+      "max_price": 18,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "nike",
+      "name": "Nike / Air Jordan",
+      "query": "nike",
+      "category_type": "brand",
+      "max_price": 35,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "sports_cards_bulk",
+      "name": "Trading / Sports Card Bulk Lot",
+      "query": "sports cards lot",
+      "category_type": "bulk",
+      "max_price": 45,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    },
+    {
+      "id": "jewelry_bulk_lot",
+      "name": "Jewelry Bulk Lot",
+      "query": "jewelry lot",
+      "category_type": "bulk",
+      "max_price": 50,
+      "max_minutes_left": 30,
+      "max_hours_left": 0.5,
+      "enabled": true
+    }
+  ]
+}

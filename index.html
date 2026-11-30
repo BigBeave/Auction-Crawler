@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Auction Crawler — Goodwill &amp; eBay Melt Sniper</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AuctionCrawler">
+<meta name="theme-color" content="#06080d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06080d;
+    --panel: rgba(14, 18, 28, 0.88);
+    --panel-border: rgba(212, 175, 55, 0.25);
+    --gold: #D4AF37;
+    --gold-light: #F3E5AB;
+    --silver: #E2E8F0;
+    --up: #00E676;
+    --down: #FF5252;
+    --blue: #38BDF8;
+    --ebay: #60A5FA;
+    --goodwill: #34D399;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(circle at top, #121829 0%, #06080d 65%);
+    color: var(--text);
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    padding: 16px 14px 60px;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .source-toggles {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  header {
+    background: linear-gradient(145deg, rgba(212, 175, 55, 0.14) 0%, rgba(14, 18, 28, 0.92) 60%);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+  }
+
+  .brand-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #FFF, var(--gold-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .status-cluster {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    background: rgba(0, 230, 118, 0.12);
+    border: 1px solid rgba(0, 230, 118, 0.35);
+    color: var(--up);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--up);
+    box-shadow: 0 0 8px var(--up);
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  /* Live Spot & Melt Strip */
+  .spot-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .spot-mini {
+    background: var(--panel);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .spot-mini.gold { border-left: 3px solid var(--gold); }
+  .spot-mini.silver { border-left: 3px solid #94A3B8; }
+
+  .spot-mini-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .spot-mini-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .spot-mini-sub {
+    font-size: 11px;
+    color: var(--gold-light);
+  }
+
+  /* Panels */
+  .panel {
+    background: var(--panel);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    padding-bottom: 10px;
+  }
+
+  .panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Buttons */
+  .btn {
+    cursor: pointer;
+    border: none;
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: all 0.18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #D4AF37 0%, #AA820A 100%);
+    color: #050505;
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
+  }
+  .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  .btn-green {
+    background: rgba(0, 230, 118, 0.16);
+    border: 1px solid rgba(0, 230, 118, 0.45);
+    color: var(--up);
+  }
+  .btn-green:hover { background: rgba(0, 230, 118, 0.25); }
+
+  .btn-outline {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold-light); }
+
+  .btn-power-on {
+    background: linear-gradient(135deg, rgba(0, 230, 118, 0.26) 0%, rgba(0, 180, 90, 0.18) 100%);
+    border: 1.5px solid #00E676;
+    color: #00E676;
+    box-shadow: 0 0 14px rgba(0, 230, 118, 0.22);
+  }
+
+  .btn-power-off {
+    background: rgba(255, 82, 82, 0.14);
+    border: 1.5px solid rgba(255, 82, 82, 0.5);
+    color: #FF8A80;
+  }
+
+  /* Filter Pills */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .filter-pill {
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+
+  .filter-pill.active, .filter-pill:hover {
+    background: rgba(212, 175, 55, 0.22);
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+
+  /* Forms */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .field input, .field select {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 9px 11px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .field input:focus, .field select:focus {
+    border-color: var(--gold);
+  }
+
+  .eval-result {
+    background: rgba(0, 230, 118, 0.08);
+    border: 1px solid rgba(0, 230, 118, 0.3);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .eval-result.over-melt {
+    background: rgba(255, 82, 82, 0.08);
+    border-color: rgba(255, 82, 82, 0.3);
+  }
+
+  /* Rules Grid */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+  }
+
+  .rule-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: border 0.2s;
+  }
+
+  .rule-card.active-rule {
+    border-color: rgba(212, 175, 55, 0.32);
+  }
+
+  .rule-card.disabled-rule {
+    opacity: 0.48;
+  }
+
+  .rule-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rule-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .rule-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 12px;
+    letter-spacing: 0.06em;
+  }
+
+  .tag-metal { background: rgba(212, 175, 55, 0.2); color: var(--gold-light); }
+  .tag-guitar { background: rgba(56, 189, 248, 0.18); color: var(--blue); }
+  .tag-luxury { background: rgba(192, 132, 252, 0.18); color: #E9D5FF; }
+  .tag-brand { background: rgba(0, 230, 118, 0.15); color: #A7F3D0; }
+  .tag-bulk { background: rgba(251, 146, 60, 0.18); color: #FDBA74; }
+
+  .rule-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .rule-mini-field label {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .rule-mini-field input {
+    width: 100%;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px;
+    padding: 5px 8px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .rule-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    flex-wrap: wrap;
+  }
+
+  /* Deals Feed */
+  .deals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .deal-card {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border-radius: 11px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.25s;
+  }
+
+  .deal-card.under-melt-card {
+    background: rgba(0, 230, 118, 0.07);
+    border-color: rgba(0, 230, 118, 0.42);
+    box-shadow: 0 0 18px rgba(0, 230, 118, 0.08);
+  }
+
+  .deal-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #111;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .deal-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .deal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    align-items: center;
+  }
+
+  .deal-badge {
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    background: rgba(212, 175, 55, 0.16);
+    color: var(--gold-light);
+  }
+
+  .deal-badge.melt-hit {
+    background: rgba(0, 230, 118, 0.22);
+    color: var(--up);
+    border: 1px solid rgba(0, 230, 118, 0.4);
+  }
+
+  .source-badge {
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .source-goodwill {
+    background: rgba(52, 211, 153, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: #6EE7B7;
+  }
+
+  .source-ebay {
+    background: rgba(96, 165, 250, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    color: #93C5FD;
+  }
+
+  .deal-time {
+    color: #FBBF24;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .deal-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .deal-price {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--gold-light);
+  }
+
+  .purge-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #9ee493;
+    background: rgba(0, 230, 118, 0.08);
+    border: 1px solid rgba(0, 230, 118, 0.25);
+    padding: 4px 10px;
+    border-radius: 16px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #111827;
+    border: 1px solid var(--up);
+    color: var(--text);
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    z-index: 9999;
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .deal-card {
+      grid-template-columns: 52px 1fr;
+    }
+    .deal-right {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 8px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-nav">
+    <div class="source-toggles">
+      <button id="toggleGoodwillBtn" class="btn btn-power-on" onclick="toggleMarketplaceSource('goodwill')">
+        🟢 ShopGoodwill: ON
+      </button>
+      <button id="toggleEbayBtn" class="btn btn-power-on" onclick="toggleMarketplaceSource('ebay')">
+        🟢 eBay Auctions: ON
+      </button>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <button id="masterSearchToggleBtn" class="btn btn-power-on" onclick="toggleAutoSearch()">
+        🟢 Auto-Search: ON
+      </button>
+      <button id="masterAlertToggleBtn" class="btn btn-power-off" onclick="togglePhoneAlerts()">
+        🔕 Phone Alerts: OFF (Muted)
+      </button>
+      <button class="btn btn-gold" onclick="triggerLiveScan()">⚡ Scan Once Now</button>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <div class="brand-title">🕷️ Auction Crawler</div>
+      <div class="brand-sub">ShopGoodwill &amp; eBay Live Auction Sniper · ≤ 75% Melt Arbitrage · ≤ 30m Window · Bold Spread % Alerts</div>
+    </div>
+    <div class="status-cluster">
+      <div class="badge-pill">
+        <span class="dot" id="daemonDot"></span>
+        <span id="daemonStatusText">GOODWILL + EBAY ACTIVE · AUTO-PURGE ON</span>
+      </div>
+      <div style="font-size:11px; color:var(--muted);" id="lastSyncLabel">v3.0.0 · ntfy: robinhood_agentic_beavers_2026</div>
+    </div>
+  </header>
+
+  <!-- Live Melt Rate Reference Strip -->
+  <div class="spot-strip">
+    <div class="spot-mini silver">
+      <span class="spot-mini-label">.925 Sterling Melt</span>
+      <span class="spot-mini-val" id="melt925Oz">$—— / oz</span>
+      <span class="spot-mini-sub" id="melt925Gram">$—.—— / gram</span>
+    </div>
+    <div class="spot-mini silver">
+      <span class="spot-mini-label">.999 Fine Silver</span>
+      <span class="spot-mini-val" id="spotSilverOz">$—— / oz</span>
+      <span class="spot-mini-sub" id="spotSilverGram">$—.—— / gram</span>
+    </div>
+    <div class="spot-mini gold">
+      <span class="spot-mini-label">24K Gold (.999)</span>
+      <span class="spot-mini-val" id="melt24kOz">$—— / oz</span>
+      <span class="spot-mini-sub" id="melt24kGram">$—— / gram</span>
+    </div>
+    <div class="spot-mini gold">
+      <span class="spot-mini-label">18K Gold (.750)</span>
+      <span class="spot-mini-val" id="melt18kOz">$—— / oz</span>
+      <span class="spot-mini-sub" id="melt18kGram">$—— / gram</span>
+    </div>
+    <div class="spot-mini gold">
+      <span class="spot-mini-label">14K Gold (.583)</span>
+      <span class="spot-mini-val" id="melt14kOz">$—— / oz</span>
+      <span class="spot-mini-sub" id="melt14kGram">$—— / gram</span>
+    </div>
+  </div>
+
+  <!-- 1. Live Matched Goodwill + eBay Deals Feed -->
+  <div class="panel">
+    <div class="panel-header">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="panel-title">🔥 Live Ending-Soonest Deals (<span id="dealCountBadge">0</span>)</span>
+        <span class="purge-notice" id="purgeBadge">🧹 Auto-Deletes When Auction Ends (0 Purged)</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <span style="font-size:11px; color:var(--muted);" id="scanStatusLabel">Syncing live deals...</span>
+        <button class="btn btn-outline" onclick="purgeExpiredDeals(true)" title="Immediately remove any ended auctions">🧹 Purge Ended</button>
+        <button class="btn btn-gold" onclick="triggerLiveScan()">↻ Scan Now</button>
+      </div>
+    </div>
+
+    <!-- Marketplace Source Filter Bar -->
+    <div class="filter-bar" id="sourceFilterBar" style="margin-bottom:8px;">
+      <button class="filter-pill active" onclick="setSourceFilter('ALL', this)">🌐 All Marketplaces (<span id="countAllSrc">0</span>)</button>
+      <button class="filter-pill" onclick="setSourceFilter('goodwill', this)">🟢 ShopGoodwill (<span id="countGwSrc">0</span>)</button>
+      <button class="filter-pill" onclick="setSourceFilter('ebay', this)">🔵 eBay Auctions (<span id="countEbaySrc">0</span>)</button>
+    </div>
+
+    <!-- Category Filter Bar -->
+    <div class="filter-bar" id="dealFilterBar">
+      <button class="filter-pill active" onclick="setDealFilter('ALL', this)">All Categories</button>
+      <button class="filter-pill" onclick="setDealFilter('UNDER_MELT', this)">🔥 ≤ 75% Melt Only</button>
+      <button class="filter-pill" onclick="setDealFilter('metal', this)">🥈 Silver &amp; Gold</button>
+      <button class="filter-pill" onclick="setDealFilter('guitar', this)">🎸 Guitars</button>
+      <button class="filter-pill" onclick="setDealFilter('luxury', this)">👜 Luxury (LV / Gucci / Coach / Prada / Rolex)</button>
+      <button class="filter-pill" onclick="setDealFilter('brand', this)">👕 Apparel (Lululemon / Alo / Homage / Nike)</button>
+      <button class="filter-pill" onclick="setDealFilter('bulk', this)">📦 Cards &amp; Jewelry Bulk Lots</button>
+    </div>
+
+    <div class="deals-list" id="dealsContainer">
+      <div style="text-align:center; padding:24px; color:var(--muted); font-size:13px;">
+        Loading live ShopGoodwill &amp; eBay deals...
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Instant Melt & Deal Evaluator + Instant Phone Alert Dispatcher -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">⚖️ Instant Melt &amp; Deal Evaluator (Test or Push Any Goodwill / eBay Listing)</span>
+      <span style="font-size:11px; color:var(--muted);">Parses weights like "1 oz", "45g", "1lb 8.7oz", "20 dwt" · Requires ≤ 75% of Melt</span>
+    </div>
+    <div class="form-grid">
+      <div class="field" style="grid-column: span 2;">
+        <label>Auction Title / Weight Description</label>
+        <input type="text" id="evalTitle" value="1 oz 925 Sterling Silver Heavy Bracelet Lot" oninput="evaluateCustomDeal()">
+      </div>
+      <div class="field">
+        <label>Metal / Category</label>
+        <select id="evalMetal" onchange="evaluateCustomDeal()">
+          <option value="silver_925" selected>.925 Sterling Silver (92.5%)</option>
+          <option value="silver_999">.999 Fine Silver (99.9%)</option>
+          <option value="gold_24k">24K Gold (99.9%)</option>
+          <option value="gold_18k">18K Gold (75.0%)</option>
+          <option value="gold_14k">14K Gold (58.3%)</option>
+          <option value="gold_10k">10K Gold (41.7%)</option>
+          <option value="brand">Brand / Guitar / Bulk Lot</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Current Bid ($)</label>
+        <input type="number" step="0.5" id="evalPrice" value="20.00" oninput="evaluateCustomDeal()">
+      </div>
+      <div class="field">
+        <label>Time Left (Hours)</label>
+        <input type="number" step="0.1" id="evalHours" value="0.4" oninput="evaluateCustomDeal()">
+      </div>
+      <div class="field">
+        <label>Goodwill or eBay Link</label>
+        <input type="text" id="evalUrl" value="https://shopgoodwill.com/item/214899301" oninput="evaluateCustomDeal()">
+      </div>
+    </div>
+
+    <div class="eval-result" id="evalBanner">
+      <div>
+        <div style="font-size:15px; font-weight:800;" id="evalHeadline">Calculating live melt...</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:3px;" id="evalSubline">—</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="pushEvaluatedDealToPhone()">📲 Send This Deal Alert to My Phone</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Ntfy & Global Automation Settings -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">📲 Cell Phone Alert &amp; Crawler Settings (ntfy.sh)</span>
+      <button class="btn btn-outline" onclick="saveAllSettings()">💾 Save Settings</button>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Your ntfy Topic Name</label>
+        <input type="text" id="cfgNtfyTopic" value="robinhood_agentic_beavers_2026">
+      </div>
+      <div class="field">
+        <label>Default Max Time Left (Minutes)</label>
+        <input type="number" step="1" id="cfgMaxMinutes" value="30">
+      </div>
+      <div class="field">
+        <label>Scan Interval (Minutes)</label>
+        <input type="number" min="1" id="cfgIntervalMin" value="3">
+      </div>
+      <div class="field">
+        <label>Auto-Send Phone Alerts</label>
+        <select id="cfgAutoNtfy" onchange="syncFromDropdowns()">
+          <option value="false" selected>Muted / OFF (Dashboard Only)</option>
+          <option value="true">Enabled (Send to Phone)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Phone Alert Filter Mode</label>
+        <select id="cfgNtfyMode" onchange="syncFromDropdowns()">
+          <option value="under_melt_only" selected>🔥 ≤ 75% Melt Gold &amp; Silver Only</option>
+          <option value="all">🔔 All Categories (≤ 30m left · Metals ≤ 75% Melt)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Watchlist Targets & Price/Time Limits -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">🎯 Active Goodwill &amp; eBay Watchlist Targets (19 Categories · ≤ 30m · Metals ≤ 75% Melt)</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" onclick="addCustomRulePrompt()">+ Add New Target</button>
+        <button class="btn btn-gold" onclick="saveAllSettings()">💾 Save Limits</button>
+      </div>
+    </div>
+    <div class="rules-grid" id="rulesContainer"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+const APP_VERSION = '3.0.0';
+const CONTROL_TOPIC = 'robinhood_agentic_beavers_2026_ctrl';
+const FEED_TOPIC = 'robinhood_agentic_beavers_2026_feed';
+
+const DEFAULT_RULES = [
+  { id: 'silver_925', name: '925 Sterling Silver', query: '925 silver', category_type: 'metal', metal: 'silver', purity: 0.925, max_price: 250, max_minutes_left: 30, max_hours_left: 0.5, require_under_melt: true, max_melt_ratio: 0.75, enabled: true },
+  { id: 'sterling_silver', name: 'Sterling Silver (Marked)', query: 'sterling silver', category_type: 'metal', metal: 'silver', purity: 0.925, max_price: 300, max_minutes_left: 30, max_hours_left: 0.5, require_under_melt: true, max_melt_ratio: 0.75, enabled: true },
+  { id: 'gold_24k', name: '24K Fine Gold', query: '24k gold', category_type: 'metal', metal: 'gold', purity: 0.999, max_price: 800, max_minutes_left: 30, max_hours_left: 0.5, require_under_melt: true, max_melt_ratio: 0.75, enabled: true },
+  { id: 'gold_18k', name: '18K Solid Gold', query: '18k gold', category_type: 'metal', metal: 'gold', purity: 0.750, max_price: 600, max_minutes_left: 30, max_hours_left: 0.5, require_under_melt: true, max_melt_ratio: 0.75, enabled: true },
+  { id: 'lululemon', name: 'Lululemon', query: 'lululemon', category_type: 'brand', max_price: 25, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'alo_yoga', name: 'Alo Yoga', query: 'alo yoga', category_type: 'brand', max_price: 25, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'rolex', name: 'Rolex Watch', query: 'rolex', category_type: 'luxury', max_price: 1500, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'gucci', name: 'Gucci', query: 'gucci', category_type: 'luxury', max_price: 120, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'fender_guitar', name: 'Fender Guitar', query: 'fender guitar', category_type: 'guitar', max_price: 200, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'gibson_guitar', name: 'Gibson Guitar', query: 'gibson guitar', category_type: 'guitar', max_price: 350, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'alvarez_guitar', name: 'Alvarez Guitar', query: 'alvarez guitar', category_type: 'guitar', max_price: 120, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'dangelico_guitar', name: "D'Angelico Guitar", query: "d'angelico guitar", category_type: 'guitar', max_price: 220, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'louis_vuitton', name: 'Louis Vuitton', query: 'louis vuitton', category_type: 'luxury', max_price: 200, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'coach', name: 'Coach Bag / Leather', query: 'coach bag', category_type: 'luxury', max_price: 35, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'prada', name: 'Prada', query: 'prada', category_type: 'luxury', max_price: 120, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'homage', name: 'Homage Apparel', query: 'homage shirt', category_type: 'brand', max_price: 18, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'nike', name: 'Nike / Air Jordan', query: 'nike', category_type: 'brand', max_price: 35, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'sports_cards_bulk', name: 'Trading / Sports Card Bulk Lot', query: 'sports cards lot', category_type: 'bulk', max_price: 45, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'jewelry_bulk_lot', name: 'Jewelry Bulk Lot', query: 'jewelry lot', category_type: 'bulk', max_price: 50, max_minutes_left: 30, max_hours_left: 0.5, enabled: true }
+];
+
+let goldSpot = 2740.00;
+let silverSpot = 32.50;
+let rules = [];
+let activeDeals = [];
+let currentDealFilter = 'ALL';
+let currentSourceFilter = 'ALL';
+let totalPurgedCount = 0;
+let scannerEnabled = true;
+let autoSendNtfy = false;
+let ntfyMode = 'under_melt_only';
+let sourcesEnabled = { goodwill: true, ebay: true };
+
+function showToast(msg) {
+  const box = document.getElementById('toastBox');
+  box.textContent = msg;
+  box.style.display = 'block';
+  setTimeout(() => { box.style.display = 'none'; }, 4000);
+}
+
+function updateMasterPowerButtons() {
+  const searchBtn = document.getElementById('masterSearchToggleBtn');
+  const alertBtn = document.getElementById('masterAlertToggleBtn');
+  const gwBtn = document.getElementById('toggleGoodwillBtn');
+  const ebBtn = document.getElementById('toggleEbayBtn');
+  const daemonDot = document.getElementById('daemonDot');
+  const daemonText = document.getElementById('daemonStatusText');
+
+  if (searchBtn) {
+    searchBtn.className = scannerEnabled ? 'btn btn-power-on' : 'btn btn-power-off';
+    searchBtn.innerHTML = scannerEnabled ? '🟢 Auto-Search: ON' : '⏸️ Auto-Search: OFF';
+  }
+
+  if (alertBtn) {
+    if (autoSendNtfy) {
+      alertBtn.className = 'btn btn-power-on';
+      const modeLabel = ntfyMode === 'under_melt_only' ? '≤75% MELT ONLY' : 'ALL DEALS · ≤30M';
+      alertBtn.innerHTML = `🔔 Phone Alerts: ON (${modeLabel})`;
+    } else {
+      alertBtn.className = 'btn btn-power-off';
+      alertBtn.innerHTML = '🔕 Phone Alerts: OFF (Muted)';
+    }
+  }
+
+  if (gwBtn) {
+    gwBtn.className = sourcesEnabled.goodwill ? 'btn btn-power-on' : 'btn btn-power-off';
+    gwBtn.innerHTML = sourcesEnabled.goodwill ? '🟢 ShopGoodwill: ON' : '⏸️ ShopGoodwill: OFF';
+  }
+
+  if (ebBtn) {
+    ebBtn.className = sourcesEnabled.ebay ? 'btn btn-power-on' : 'btn btn-power-off';
+    ebBtn.innerHTML = sourcesEnabled.ebay ? '🟢 eBay Auctions: ON' : '⏸️ eBay Auctions: OFF';
+  }
+
+  if (daemonDot && daemonText) {
+    if (scannerEnabled) {
+      daemonDot.style.background = '#00E676';
+      daemonDot.style.boxShadow = '0 0 8px #00E676';
+      const activeSrcs = [sourcesEnabled.goodwill ? 'GOODWILL' : null, sourcesEnabled.ebay ? 'EBAY' : null].filter(Boolean).join(' + ') || 'NONE';
+      daemonText.textContent = `${activeSrcs} ACTIVE · AUTO-PURGE ON`;
+    } else {
+      daemonDot.style.background = '#FBBF24';
+      daemonDot.style.boxShadow = '0 0 8px #FBBF24';
+      daemonText.textContent = 'SEARCH PAUSED (OFF) · AUTO-PURGE ON';
+    }
+  }
+
+  const autoSelect = document.getElementById('cfgAutoNtfy');
+  if (autoSelect) autoSelect.value = String(autoSendNtfy);
+  const modeSelect = document.getElementById('cfgNtfyMode');
+  if (modeSelect) modeSelect.value = ntfyMode;
+}
+
+async function broadcastRemoteControlState() {
+  try {
+    await fetch('https://ntfy.sh/' + CONTROL_TOPIC, {
+      method: 'POST',
+      body: JSON.stringify({
+        scanner_enabled: scannerEnabled,
+        auto_send_ntfy: autoSendNtfy,
+        ntfy_mode: ntfyMode,
+        sources: sourcesEnabled,
+        ts: Date.now()
+      })
+    });
+  } catch (e) {}
+}
+
+async function toggleMarketplaceSource(srcName) {
+  sourcesEnabled[srcName] = !sourcesEnabled[srcName];
+  updateMasterPowerButtons();
+
+  const cfg = buildConfigObject();
+  localStorage.setItem('auction_crawler_config_v1', JSON.stringify(cfg));
+
+  let localOk = false;
+  try {
+    const r = await fetch('http://127.0.0.1:8765/api/toggle-source', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source: srcName, enabled: sourcesEnabled[srcName] })
+    });
+    localOk = r.ok;
+  } catch (e) {}
+
+  if (!localOk) {
+    await broadcastRemoteControlState();
+  }
+
+  const label = srcName === 'ebay' ? 'eBay Auctions' : 'ShopGoodwill';
+  showToast(`${sourcesEnabled[srcName] ? '🟢' : '⏸️'} ${label} scanning turned ${sourcesEnabled[srcName] ? 'ON' : 'OFF'}.`);
+  renderDeals();
+}
+
+async function toggleAutoSearch() {
+  scannerEnabled = !scannerEnabled;
+  updateMasterPowerButtons();
+
+  const cfg = buildConfigObject();
+  localStorage.setItem('auction_crawler_config_v1', JSON.stringify(cfg));
+
+  let localOk = false;
+  try {
+    const r = await fetch('http://127.0.0.1:8765/api/toggle-search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scanner_enabled: scannerEnabled })
+    });
+    localOk = r.ok;
+  } catch (e) {}
+
+  if (!localOk) {
+    await broadcastRemoteControlState();
+  }
+
+  if (scannerEnabled) {
+    showToast('🟢 Auto-Search turned ON! Scanning ShopGoodwill & eBay...');
+    triggerLiveScan();
+  } else {
+    showToast('⏸️ Auto-Search turned OFF (Paused). Zero background scans or alerts will run.');
+  }
+}
+
+async function togglePhoneAlerts() {
+  autoSendNtfy = !autoSendNtfy;
+  updateMasterPowerButtons();
+
+  const cfg = buildConfigObject();
+  localStorage.setItem('auction_crawler_config_v1', JSON.stringify(cfg));
+
+  let localOk = false;
+  try {
+    const r = await fetch('http://127.0.0.1:8765/api/toggle-alerts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ auto_send_ntfy: autoSendNtfy, ntfy_mode: ntfyMode })
+    });
+    localOk = r.ok;
+  } catch (e) {}
+
+  if (!localOk) {
+    await broadcastRemoteControlState();
+  }
+
+  if (autoSendNtfy) {
+    showToast(`🔔 Phone Alerts turned ON (${ntfyMode === 'under_melt_only' ? '≤75% Melt Only' : 'All Categories'})!`);
+  } else {
+    showToast('🔕 Phone Alerts MUTED (OFF). Zero notifications will be sent to your phone.');
+  }
+}
+
+function syncFromDropdowns() {
+  autoSendNtfy = document.getElementById('cfgAutoNtfy').value === 'true';
+  ntfyMode = document.getElementById('cfgNtfyMode').value || 'under_melt_only';
+  updateMasterPowerButtons();
+  saveAllSettings();
+  broadcastRemoteControlState();
+}
+
+function loadLocalConfig() {
+  const saved = localStorage.getItem('auction_crawler_config_v1');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      document.getElementById('cfgNtfyTopic').value = parsed.ntfy_topic || 'robinhood_agentic_beavers_2026';
+      document.getElementById('cfgMaxMinutes').value = parsed.global_max_minutes_left || 30;
+      document.getElementById('cfgIntervalMin').value = Math.round((parsed.scan_interval_seconds || 180) / 60);
+      scannerEnabled = parsed.scanner_enabled !== undefined ? Boolean(parsed.scanner_enabled) : true;
+      autoSendNtfy = parsed.auto_send_ntfy !== undefined ? Boolean(parsed.auto_send_ntfy) : false;
+      ntfyMode = parsed.ntfy_mode || 'under_melt_only';
+      if (parsed.sources) sourcesEnabled = parsed.sources;
+      rules = parsed.rules || DEFAULT_RULES;
+      updateMasterPowerButtons();
+      return;
+    } catch (e) {}
+  }
+  rules = JSON.parse(JSON.stringify(DEFAULT_RULES));
+  updateMasterPowerButtons();
+}
+
+function buildConfigObject() {
+  const maxMins = parseFloat(document.getElementById('cfgMaxMinutes').value) || 30;
+  return {
+    app_version: APP_VERSION,
+    scanner_enabled: scannerEnabled,
+    ntfy_topic: document.getElementById('cfgNtfyTopic').value.trim() || 'robinhood_agentic_beavers_2026',
+    global_max_minutes_left: maxMins,
+    global_max_hours_left: Number((maxMins / 60.0).toFixed(4)),
+    max_melt_ratio: 0.75,
+    scan_interval_seconds: (parseInt(document.getElementById('cfgIntervalMin').value) || 3) * 60,
+    auto_send_ntfy: autoSendNtfy,
+    ntfy_mode: ntfyMode,
+    sources: sourcesEnabled,
+    rules: rules
+  };
+}
+
+async function saveAllSettings() {
+  rules.forEach((r, idx) => {
+    const pEl = document.getElementById(`rule_price_${idx}`);
+    const mEl = document.getElementById(`rule_mins_${idx}`);
+    const qEl = document.getElementById(`rule_query_${idx}`);
+    if (pEl) r.max_price = parseFloat(pEl.value) || r.max_price;
+    if (mEl) {
+      const mins = parseFloat(mEl.value) || 30;
+      r.max_minutes_left = mins;
+      r.max_hours_left = Number((mins / 60.0).toFixed(4));
+    }
+    if (qEl) r.query = qEl.value.trim() || r.query;
+  });
+
+  const cfg = buildConfigObject();
+  localStorage.setItem('auction_crawler_config_v1', JSON.stringify(cfg));
+  document.getElementById('lastSyncLabel').textContent = `v${APP_VERSION} · ntfy: ${cfg.ntfy_topic}`;
+
+  try {
+    await fetch('http://127.0.0.1:8765/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cfg)
+    });
+  } catch (e) {}
+
+  renderRules();
+  showToast('✅ Auction Crawler limits & settings saved!');
+}
+
+async function fetchLiveSpotPrices() {
+  try {
+    const [gResp, sResp] = await Promise.all([
+      fetch('https://api.gold-api.com/price/XAU'),
+      fetch('https://api.gold-api.com/price/XAG')
+    ]);
+    if (gResp.ok && sResp.ok) {
+      const gData = await gResp.json();
+      const sData = await sResp.json();
+      if (gData.price) goldSpot = gData.price;
+      if (sData.price) silverSpot = sData.price;
+    }
+  } catch (e) {}
+  updateSpotStrip();
+  evaluateCustomDeal();
+}
+
+function updateSpotStrip() {
+  const sGram = silverSpot / 31.1034768;
+  const gGram = goldSpot / 31.1034768;
+
+  document.getElementById('melt925Oz').textContent = '$' + (silverSpot * 0.925).toFixed(2) + ' / oz';
+  document.getElementById('melt925Gram').textContent = '$' + (sGram * 0.925).toFixed(2) + ' / gram';
+
+  document.getElementById('spotSilverOz').textContent = '$' + silverSpot.toFixed(2) + ' / oz';
+  document.getElementById('spotSilverGram').textContent = '$' + sGram.toFixed(2) + ' / gram';
+
+  document.getElementById('melt24kOz').textContent = '$' + (goldSpot * 0.999).toFixed(0) + ' / oz';
+  document.getElementById('melt24kGram').textContent = '$' + (gGram * 0.999).toFixed(2) + ' / gram';
+
+  document.getElementById('melt18kOz').textContent = '$' + (goldSpot * 0.750).toFixed(0) + ' / oz';
+  document.getElementById('melt18kGram').textContent = '$' + (gGram * 0.750).toFixed(2) + ' / gram';
+
+  document.getElementById('melt14kOz').textContent = '$' + (goldSpot * 0.5833).toFixed(0) + ' / oz';
+  document.getElementById('melt14kGram').textContent = '$' + (gGram * 0.5833).toFixed(2) + ' / gram';
+}
+
+function formatCountdownMs(msRemaining) {
+  if (msRemaining <= 0) return 'Ended';
+  const totalSec = Math.floor(msRemaining / 1000);
+  const d = Math.floor(totalSec / 86400);
+  const h = Math.floor((totalSec % 86400) / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${m}m ${s}s`;
+  return `${m}m ${s}s`;
+}
+
+function purgeExpiredDeals(showNotification = false) {
+  const now = Date.now();
+  const before = activeDeals.length;
+  activeDeals = activeDeals.filter(d => (d.end_timestamp_ms || 0) > now);
+  const removed = before - activeDeals.length;
+  if (removed > 0) {
+    totalPurgedCount += removed;
+    document.getElementById('purgeBadge').textContent = `🧹 Auto-Deletes When Auction Ends (${totalPurgedCount} Purged)`;
+    renderDeals();
+    if (showNotification) {
+      showToast(`🧹 Purged ${removed} ended auction(s).`);
+    }
+  } else if (showNotification) {
+    showToast('✅ All displayed auctions are currently active (0 ended).');
+  }
+}
+
+function tickLiveCountdownsAndPurge() {
+  const now = Date.now();
+  let anyExpired = false;
+
+  activeDeals.forEach(d => {
+    const remMs = (d.end_timestamp_ms || 0) - now;
+    if (remMs <= 0) {
+      anyExpired = true;
+    } else {
+      d.time_left_label = formatCountdownMs(remMs);
+      const timerEl = document.getElementById(`timer_${d.item_id}`);
+      if (timerEl) {
+        timerEl.textContent = `⏱ ${d.time_left_label} left`;
+      }
+    }
+  });
+
+  if (anyExpired) {
+    purgeExpiredDeals(false);
+  }
+}
+
+function setSourceFilter(srcVal, btnEl) {
+  currentSourceFilter = srcVal;
+  document.querySelectorAll('#sourceFilterBar .filter-pill').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderDeals();
+}
+
+function setDealFilter(filterVal, btnEl) {
+  currentDealFilter = filterVal;
+  document.querySelectorAll('#dealFilterBar .filter-pill').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderDeals();
+}
+
+function renderDeals() {
+  const container = document.getElementById('dealsContainer');
+  const now = Date.now();
+
+  activeDeals = activeDeals.filter(d => (d.end_timestamp_ms || 0) > now);
+
+  const gwTotal = activeDeals.filter(d => (d.source || 'goodwill') === 'goodwill').length;
+  const ebTotal = activeDeals.filter(d => d.source === 'ebay').length;
+  document.getElementById('countAllSrc').textContent = activeDeals.length;
+  document.getElementById('countGwSrc').textContent = gwTotal;
+  document.getElementById('countEbaySrc').textContent = ebTotal;
+
+  let filtered = activeDeals;
+  if (currentSourceFilter !== 'ALL') {
+    filtered = filtered.filter(d => (d.source || 'goodwill') === currentSourceFilter);
+  }
+  if (currentDealFilter === 'UNDER_MELT') {
+    filtered = filtered.filter(d => d.under_melt);
+  } else if (currentDealFilter !== 'ALL') {
+    filtered = filtered.filter(d => d.category_type === currentDealFilter);
+  }
+
+  document.getElementById('dealCountBadge').textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div style="text-align:center; padding:24px; color:var(--muted); font-size:13px;">
+        No active auctions match this filter right now. Click <strong>"↻ Scan Now"</strong> or select <strong>"All Marketplaces"</strong> above.
+      </div>
+    `;
+    return;
+  }
+
+  let html = '';
+  filtered.forEach(d => {
+    const remMs = (d.end_timestamp_ms || 0) - now;
+    const liveLabel = formatCountdownMs(remMs);
+    const isMeltHit = d.under_melt;
+    const isEbay = d.source === 'ebay';
+    const srcBadge = isEbay
+      ? `<span class="source-badge source-ebay">🔵 EBAY</span>`
+      : `<span class="source-badge source-goodwill">🟢 GOODWILL</span>`;
+
+    let badgeHTML = '';
+    if (d.melt_value > 0) {
+      const pctMelt = Math.round((Number(d.current_price) / Number(d.melt_value)) * 100);
+      const offMelt = 100 - pctMelt;
+      badgeHTML = `<span class="deal-badge ${isMeltHit ? 'melt-hit' : ''}"><strong>🔥 ${pctMelt}% OF MELT (${offMelt}% OFF)</strong> · $${Number(d.melt_value).toFixed(2)} Melt (${d.grams}g)</span>`;
+    } else {
+      badgeHTML = `<span class="deal-badge">${d.deal_reason || 'Under Limit'}</span>`;
+    }
+
+    const safeJson = JSON.stringify(d).replace(/'/g, "&#39;");
+
+    html += `
+      <div class="deal-card ${isMeltHit ? 'under-melt-card' : ''}" id="deal_card_${d.item_id}">
+        <img class="deal-thumb" src="${d.image_url || ''}" alt="Item" onerror="this.style.display='none'">
+        <div>
+          <div class="deal-title">${d.title}</div>
+          <div class="deal-meta">
+            ${srcBadge}
+            <span>•</span>
+            <strong style="color:var(--gold-light);">${d.rule_name}</strong>
+            <span>•</span>
+            ${badgeHTML}
+            <span>•</span>
+            <span class="deal-time" id="timer_${d.item_id}">⏱ ${liveLabel} left</span>
+            <span>•</span>
+            <span>${d.num_bids || 0} bids</span>
+          </div>
+        </div>
+        <div class="deal-right">
+          <div class="deal-price">$${Number(d.current_price).toFixed(2)}</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-green" style="padding:5px 9px; font-size:10px;" onclick='sendDealAlertFromFeed(${safeJson})'>📲 Alert</button>
+            <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="padding:5px 10px; font-size:10px;">Bid on ${isEbay ? 'eBay' : 'Goodwill'} ↗</a>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+function parseWeightFromText(text) {
+  const t = text.toLowerCase();
+  let grams = 0;
+
+  const mLbOz = t.match(/(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)\s*(\d+(?:\.\d+)?)\s*(?:oz|ounces?)/);
+  if (mLbOz) {
+    grams = (parseFloat(mLbOz[1]) * 453.59237) + (parseFloat(mLbOz[2]) * 28.34952);
+  } else {
+    const mG = t.match(/(\d+(?:\.\d+)?)\s*(?:grams?|grms?|gm|gr|g)\b/);
+    const mTroy = t.match(/(\d+(?:\.\d+)?)\s*troy\s*(?:oz|ounces?)/);
+    const mOz = t.match(/(\d+(?:\.\d+)?)\s*(?:oz|ounces?)\b/);
+    const mDwt = t.match(/(\d+(?:\.\d+)?)\s*dwt\b/);
+    const mLb = t.match(/(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)\b/);
+
+    if (mG) grams = parseFloat(mG[1]);
+    else if (mTroy) grams = parseFloat(mTroy[1]) * 31.1034768;
+    else if (mOz) grams = parseFloat(mOz[1]) * 31.1034768;
+    else if (mDwt) grams = parseFloat(mDwt[1]) * 1.55517384;
+    else if (mLb) grams = parseFloat(mLb[1]) * 453.59237;
+  }
+
+  if (grams <= 0) grams = 31.1034768;
+  return grams;
+}
+
+function evaluateCustomDeal() {
+  const title = document.getElementById('evalTitle').value;
+  const mode = document.getElementById('evalMetal').value;
+  const price = parseFloat(document.getElementById('evalPrice').value) || 0;
+  const hours = parseFloat(document.getElementById('evalHours').value) || 0;
+  const maxMins = parseFloat(document.getElementById('cfgMaxMinutes').value) || 30;
+  const maxHours = Number((maxMins / 60.0).toFixed(2));
+
+  const banner = document.getElementById('evalBanner');
+  const headEl = document.getElementById('evalHeadline');
+  const subEl = document.getElementById('evalSubline');
+
+  if (mode === 'brand') {
+    const withinTime = hours <= maxHours;
+    banner.className = 'eval-result ' + (withinTime ? '' : 'over-melt');
+    headEl.textContent = `${withinTime ? '✅ DEAL QUALIFIES' : '⏳ OUTSIDE TIME LIMIT'}: ${title} @ $${price.toFixed(2)} (${hours}h left)`;
+    subEl.textContent = `Time Limit: <= ${maxHours}h (${maxMins}m) | Current Time Left: ${hours}h`;
+    return;
+  }
+
+  const grams = parseWeightFromText(title);
+  const troyOz = grams / 31.1034768;
+  let meltVal = 0;
+  let label = '';
+
+  if (mode === 'silver_925') { meltVal = troyOz * 0.925 * silverSpot; label = '.925 Sterling Silver'; }
+  else if (mode === 'silver_999') { meltVal = troyOz * 0.999 * silverSpot; label = '.999 Fine Silver'; }
+  else if (mode === 'gold_24k') { meltVal = troyOz * 0.999 * goldSpot; label = '24K Fine Gold'; }
+  else if (mode === 'gold_18k') { meltVal = troyOz * 0.750 * goldSpot; label = '18K Gold'; }
+  else if (mode === 'gold_14k') { meltVal = troyOz * 0.5833 * goldSpot; label = '14K Gold'; }
+  else if (mode === 'gold_10k') { meltVal = troyOz * 0.4167 * goldSpot; label = '10K Gold'; }
+
+  const diff = meltVal - price;
+  const pctMelt = meltVal > 0 ? Math.round((price / meltVal) * 100) : 999;
+  const offMelt = 100 - pctMelt;
+  const isUnderMelt = price <= meltVal * 0.75 && hours <= maxHours;
+
+  banner.className = 'eval-result ' + (isUnderMelt ? '' : 'over-melt');
+  if (price <= meltVal * 0.75) {
+    headEl.innerHTML = `🔥 <span style="color:var(--up)"><strong>${pctMelt}% OF MELT (${offMelt}% OFF MELT)</strong> — QUALIFIES (≤75% MELT)!</span> Bid: $${price.toFixed(2)} vs Live Melt: $${meltVal.toFixed(2)} (+$${diff.toFixed(2)} Profit Margin)`;
+  } else {
+    headEl.innerHTML = `⚠️ <span style="color:var(--down)"><strong>${pctMelt}% OF MELT</strong> (Needs ≤75% of Melt):</span> Bid: $${price.toFixed(2)} vs Live Melt: $${meltVal.toFixed(2)} ($${diff.toFixed(2)})`;
+  }
+  subEl.textContent = `Parsed Weight: ${grams.toFixed(2)}g (${troyOz.toFixed(2)} troy oz) of ${label} · Time Left: ${hours}h (Max Limit: ${maxHours}h / 30 mins)`;
+}
+
+async function sendNtfyNotification(title, message, clickUrl, isUnderMelt = true) {
+  const topic = document.getElementById('cfgNtfyTopic').value.trim() || 'robinhood_agentic_beavers_2026';
+  const payload = {
+    topic: topic,
+    title: title,
+    message: message,
+    markdown: true,
+    priority: isUnderMelt ? 5 : 4,
+    tags: isUnderMelt ? ['rotating_light', 'coin', 'moneybag'] : ['shopping_bags', 'gem'],
+    click: clickUrl,
+    actions: [
+      { action: 'view', label: 'Open Auction Listing', url: clickUrl }
+    ]
+  };
+
+  const resp = await fetch('https://ntfy.sh', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+  return resp.ok;
+}
+
+async function pushEvaluatedDealToPhone() {
+  const title = document.getElementById('evalTitle').value.trim();
+  const price = parseFloat(document.getElementById('evalPrice').value) || 0;
+  const hours = parseFloat(document.getElementById('evalHours').value) || 0;
+  let url = document.getElementById('evalUrl').value.trim();
+  if (/^\d+$/.test(url)) url = `https://shopgoodwill.com/item/${url}`;
+
+  const headline = document.getElementById('evalHeadline').textContent;
+  const subline = document.getElementById('evalSubline').textContent;
+
+  const alertTitle = `🔥 ${headline.split('Bid:')[0].trim()} | $${price.toFixed(2)} (${hours}h left)`;
+  const alertBody = `**${headline}**\nItem: ${title}\n${subline}\nAuction Link: ${url}`;
+
+  try {
+    const ok = await sendNtfyNotification(alertTitle, alertBody, url, true);
+    if (ok) showToast('📲 Alert sent to your phone via ntfy.sh!');
+    else showToast('⚠️ Could not reach ntfy.sh');
+  } catch (e) {
+    showToast('⚠️ Error sending ntfy alert: ' + e.message);
+  }
+}
+
+function renderRules() {
+  const container = document.getElementById('rulesContainer');
+  let html = '';
+
+  rules.forEach((r, idx) => {
+    const tagClass = 'tag-' + (r.category_type || 'brand');
+    const minsVal = r.max_minutes_left !== undefined ? r.max_minutes_left : Math.round((r.max_hours_left || 0.5) * 60);
+    const sgSearchUrl = `https://shopgoodwill.com/categories/listing?st=${encodeURIComponent(r.query)}&sg=&c=&s=&lp=0&hp=${r.max_price}&sbn=&spo=false&snpo=false&socs=false&sd=false&sca=false&caed=1%2F1%2F1&cadb=7&scs=false&sis=false&col=1&p=1&ps=40&desc=false&ss=0&UseBuyerPrefs=true&sus=false&cln=1&catIds=`;
+    const ebaySearchUrl = `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(r.query)}&_sop=1&LH_Auction=1&_udhi=${r.max_price}&LH_PrefLoc=1`;
+
+    html += `
+      <div class="rule-card ${r.enabled ? 'active-rule' : 'disabled-rule'}">
+        <div class="rule-top">
+          <span class="rule-name">${r.name}</span>
+          <span class="rule-tag ${tagClass}">${r.category_type === 'metal' ? 'metal ≤75% melt' : (r.category_type || 'brand')}</span>
+        </div>
+        <div class="rule-inputs">
+          <div class="rule-mini-field">
+            <label>Max Price ($)</label>
+            <input type="number" id="rule_price_${idx}" value="${r.max_price}">
+          </div>
+          <div class="rule-mini-field">
+            <label>Max Time Left (Mins)</label>
+            <input type="number" step="1" id="rule_mins_${idx}" value="${minsVal}">
+          </div>
+          <div class="rule-mini-field" style="grid-column: span 2;">
+            <label>Search Keywords</label>
+            <input type="text" id="rule_query_${idx}" value="${r.query}">
+          </div>
+        </div>
+        <div class="rule-actions">
+          <button class="btn btn-outline" style="padding:5px 8px; font-size:10px;" onclick="toggleRule(${idx})">
+            ${r.enabled ? '✅ On' : '⏸ Off'}
+          </button>
+          <div style="display:flex; gap:5px;">
+            <a href="${sgSearchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="padding:5px 8px; font-size:10px;">
+              Goodwill ↗
+            </a>
+            <a href="${ebaySearchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="padding:5px 8px; font-size:10px;">
+              eBay ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+function toggleRule(idx) {
+  rules[idx].enabled = !rules[idx].enabled;
+  saveAllSettings();
+}
+
+function addCustomRulePrompt() {
+  const name = prompt('Enter Brand or Item Name (e.g. "Tiffany & Co", "Omega Watch", "14K Gold"):');
+  if (!name) return;
+  const query = prompt('Enter Search Keywords for ShopGoodwill & eBay:', name.toLowerCase());
+  if (!query) return;
+  const maxPrice = parseFloat(prompt('Enter Max Price Limit ($):', '75')) || 75;
+  const maxMins = parseFloat(prompt('Enter Max Minutes Left to Bid:', '30')) || 30;
+  const isMetal = query.includes('gold') || query.includes('silver') || query.includes('925');
+
+  rules.unshift({
+    id: 'custom_' + Date.now(),
+    name: name,
+    query: query,
+    category_type: isMetal ? 'metal' : 'brand',
+    max_price: maxPrice,
+    max_minutes_left: maxMins,
+    max_hours_left: Number((maxMins / 60.0).toFixed(4)),
+    require_under_melt: isMetal,
+    max_melt_ratio: 0.75,
+    enabled: true
+  });
+  saveAllSettings();
+}
+
+async function sendDealAlertFromFeed(deal) {
+  let title = '';
+  let lines = [];
+  const srcTag = deal.source === 'ebay' ? 'EBAY' : 'GOODWILL';
+  if (deal.melt_value > 0) {
+    const pctMelt = Math.round((Number(deal.current_price) / Number(deal.melt_value)) * 100);
+    const offMelt = 100 - pctMelt;
+    const spread = (Number(deal.melt_value) - Number(deal.current_price)).toFixed(2);
+    title = `🔥 ${pctMelt}% OF MELT (${offMelt}% OFF) | [${srcTag}] ${deal.rule_name} @ $${Number(deal.current_price).toFixed(2)} (${deal.time_left_label} left)`;
+    lines.push(`**🔥 MELT SPREAD: ${pctMelt}% OF MELT (${offMelt}% BELOW MELT | +$${spread} PROFIT MARGIN)**`);
+    lines.push(`**Melt Value: $${Number(deal.melt_value).toFixed(2)}** (${deal.grams}g)`);
+  } else {
+    title = `[${srcTag}] ${deal.rule_name} @ $${Number(deal.current_price).toFixed(2)} (${deal.time_left_label} left)`;
+  }
+  lines.push(
+    `Marketplace: ${srcTag}`,
+    `Item: ${deal.title}`,
+    `Current Bid: $${Number(deal.current_price).toFixed(2)} (${deal.num_bids || 0} bids)`,
+    `Time Left: ${deal.time_left_label}`,
+    `Auction Link: ${deal.url}`
+  );
+  const body = lines.join('\n');
+
+  const ok = await sendNtfyNotification(title, body, deal.url, deal.under_melt);
+  if (ok) showToast('📲 Deal alert sent to your phone!');
+}
+
+function applyIncomingData(data, sourceDesc) {
+  const statusEl = document.getElementById('scanStatusLabel');
+  if (data.config) {
+    scannerEnabled = data.config.scanner_enabled !== undefined ? Boolean(data.config.scanner_enabled) : true;
+    autoSendNtfy = Boolean(data.config.auto_send_ntfy);
+    ntfyMode = data.config.ntfy_mode || 'under_melt_only';
+    if (data.config.sources) sourcesEnabled = data.config.sources;
+    updateMasterPowerButtons();
+  }
+  if (data.state && data.state.deals) {
+    activeDeals = data.state.deals;
+    totalPurgedCount = data.state.purged_count || totalPurgedCount;
+    document.getElementById('purgeBadge').textContent = `🧹 Auto-Deletes When Auction Ends (${totalPurgedCount} Purged)`;
+    purgeExpiredDeals(false);
+    renderDeals();
+    statusEl.textContent = `${sourceDesc}: ${data.state.last_scan_time || 'Live'}`;
+  }
+}
+
+async function loadDealsFeed() {
+  // 1. Try local Python daemon first (http://127.0.0.1:8765/api/status)
+  try {
+    const resp = await fetch('http://127.0.0.1:8765/api/status');
+    if (resp.ok) {
+      const data = await resp.json();
+      applyIncomingData(data, 'PC Daemon synced');
+      return;
+    }
+  } catch (e) {}
+
+  // 2. Cloud Live Feed Bridge (instant sync on iPhone PWA / GitHub Pages with zero GitHub Actions builds!)
+  try {
+    const resp = await fetch(`https://ntfy.sh/${FEED_TOPIC}/json?poll=1&since=30m`);
+    if (resp.ok) {
+      const text = await resp.text();
+      const lines = text.trim().split('\n').filter(Boolean);
+      for (let i = lines.length - 1; i >= 0; i--) {
+        try {
+          const msg = JSON.parse(lines[i]);
+          if (msg.event === 'message' && msg.message) {
+            const data = JSON.parse(msg.message);
+            if (data.state && data.state.deals) {
+              applyIncomingData(data, 'Cloud Feed synced');
+              return;
+            }
+          }
+        } catch (innerErr) {}
+      }
+    }
+  } catch (e) {}
+
+  // 3. Static Fallback: Load latest_deals.json from same directory
+  try {
+    const resp = await fetch('latest_deals.json?cb=' + Date.now());
+    if (resp.ok) {
+      const data = await resp.json();
+      applyIncomingData(data, 'Snapshot synced');
+    }
+  } catch (e) {}
+}
+
+async function triggerLiveScan() {
+  const statusEl = document.getElementById('scanStatusLabel');
+  statusEl.textContent = 'Scanning ShopGoodwill & eBay auctions...';
+  showToast('⚡ Scanning ShopGoodwill & eBay + purging ended auctions...');
+
+  try {
+    const resp = await fetch('http://127.0.0.1:8765/api/scan', { method: 'POST' });
+    if (resp.ok) {
+      const data = await resp.json();
+      activeDeals = data.deals || [];
+      purgeExpiredDeals(false);
+      renderDeals();
+      statusEl.textContent = 'Scanned ' + new Date().toLocaleTimeString();
+      showToast(`✅ Scan complete! ${activeDeals.length} active deals (Goodwill + eBay).`);
+      return;
+    }
+  } catch (e) {}
+
+  await loadDealsFeed();
+  showToast(`✅ Refreshed feed & purged ended auctions (${activeDeals.length} active deals).`);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadLocalConfig();
+  renderRules();
+  fetchLiveSpotPrices();
+  loadDealsFeed();
+  setInterval(tickLiveCountdownsAndPurge, 1000);
+  setInterval(fetchLiveSpotPrices, 120000);
+  setInterval(loadDealsFeed, 25000);
+});
+</script>
+</body>
+</html>
