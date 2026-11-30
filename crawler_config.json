@@ -1,5 +1,5 @@
 {
-  "app_version": "3.0.0",
+  "app_version": "3.0.1",
   "scanner_enabled": true,
   "ntfy_topic": "robinhood_agentic_beavers_2026",
   "global_max_minutes_left": 30,
@@ -88,43 +88,31 @@
       "enabled": true
     },
     {
-      "id": "lululemon",
-      "name": "Lululemon",
-      "query": "lululemon",
-      "category_type": "brand",
-      "max_price": 25,
+      "id": "gold_14k",
+      "name": "14K Solid Gold",
+      "query": "14k gold",
+      "category_type": "metal",
+      "metal": "gold",
+      "purity": 0.5833,
+      "max_price": 450,
       "max_minutes_left": 30,
       "max_hours_left": 0.5,
+      "require_under_melt": true,
+      "max_melt_ratio": 0.75,
       "enabled": true
     },
     {
-      "id": "alo_yoga",
-      "name": "Alo Yoga",
-      "query": "alo yoga",
-      "category_type": "brand",
-      "max_price": 25,
+      "id": "gold_10k",
+      "name": "10K Solid Gold",
+      "query": "10k gold",
+      "category_type": "metal",
+      "metal": "gold",
+      "purity": 0.4167,
+      "max_price": 350,
       "max_minutes_left": 30,
       "max_hours_left": 0.5,
-      "enabled": true
-    },
-    {
-      "id": "rolex",
-      "name": "Rolex Watch",
-      "query": "rolex",
-      "category_type": "luxury",
-      "max_price": 1500,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
-      "enabled": true
-    },
-    {
-      "id": "gucci",
-      "name": "Gucci",
-      "query": "gucci",
-      "category_type": "luxury",
-      "max_price": 120,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
+      "require_under_melt": true,
+      "max_melt_ratio": 0.75,
       "enabled": true
     },
     {
@@ -133,8 +121,8 @@
       "query": "fender guitar",
       "category_type": "guitar",
       "max_price": 200,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
+      "max_minutes_left": 180,
+      "max_hours_left": 3.0,
       "enabled": true
     },
     {
@@ -143,8 +131,8 @@
       "query": "gibson guitar",
       "category_type": "guitar",
       "max_price": 350,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
+      "max_minutes_left": 180,
+      "max_hours_left": 3.0,
       "enabled": true
     },
     {
@@ -153,18 +141,38 @@
       "query": "alvarez guitar",
       "category_type": "guitar",
       "max_price": 120,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
+      "max_minutes_left": 180,
+      "max_hours_left": 3.0,
       "enabled": true
     },
     {
       "id": "dangelico_guitar",
       "name": "D'Angelico Guitar",
-      "query": "d'angelico guitar",
+      "query": "d'angelico",
       "category_type": "guitar",
       "max_price": 220,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
+      "max_minutes_left": 180,
+      "max_hours_left": 3.0,
+      "enabled": true
+    },
+    {
+      "id": "acoustic_electric_guitar",
+      "name": "Acoustic / Electric Guitar",
+      "query": "guitar",
+      "category_type": "guitar",
+      "max_price": 150,
+      "max_minutes_left": 60,
+      "max_hours_left": 1.0,
+      "enabled": true
+    },
+    {
+      "id": "rolex",
+      "name": "Rolex Watch",
+      "query": "rolex",
+      "category_type": "luxury",
+      "max_price": 1500,
+      "max_minutes_left": 180,
+      "max_hours_left": 3.0,
       "enabled": true
     },
     {
@@ -173,18 +181,18 @@
       "query": "louis vuitton",
       "category_type": "luxury",
       "max_price": 200,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
+      "max_minutes_left": 120,
+      "max_hours_left": 2.0,
       "enabled": true
     },
     {
-      "id": "coach",
-      "name": "Coach Bag / Leather",
-      "query": "coach bag",
+      "id": "gucci",
+      "name": "Gucci",
+      "query": "gucci",
       "category_type": "luxury",
-      "max_price": 35,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
+      "max_price": 120,
+      "max_minutes_left": 120,
+      "max_hours_left": 2.0,
       "enabled": true
     },
     {
@@ -193,18 +201,48 @@
       "query": "prada",
       "category_type": "luxury",
       "max_price": 120,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
+      "max_minutes_left": 120,
+      "max_hours_left": 2.0,
+      "enabled": true
+    },
+    {
+      "id": "coach",
+      "name": "Coach Bag / Leather",
+      "query": "coach",
+      "category_type": "luxury",
+      "max_price": 35,
+      "max_minutes_left": 60,
+      "max_hours_left": 1.0,
+      "enabled": true
+    },
+    {
+      "id": "lululemon",
+      "name": "Lululemon",
+      "query": "lululemon",
+      "category_type": "brand",
+      "max_price": 25,
+      "max_minutes_left": 60,
+      "max_hours_left": 1.0,
+      "enabled": true
+    },
+    {
+      "id": "alo_yoga",
+      "name": "Alo Yoga",
+      "query": "alo yoga",
+      "category_type": "brand",
+      "max_price": 25,
+      "max_minutes_left": 60,
+      "max_hours_left": 1.0,
       "enabled": true
     },
     {
       "id": "homage",
       "name": "Homage Apparel",
-      "query": "homage shirt",
+      "query": "homage",
       "category_type": "brand",
       "max_price": 18,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
+      "max_minutes_left": 120,
+      "max_hours_left": 2.0,
       "enabled": true
     },
     {
@@ -220,11 +258,11 @@
     {
       "id": "sports_cards_bulk",
       "name": "Trading / Sports Card Bulk Lot",
-      "query": "sports cards lot",
+      "query": "sports cards",
       "category_type": "bulk",
       "max_price": 45,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
+      "max_minutes_left": 60,
+      "max_hours_left": 1.0,
       "enabled": true
     },
     {
@@ -233,8 +271,8 @@
       "query": "jewelry lot",
       "category_type": "bulk",
       "max_price": 50,
-      "max_minutes_left": 30,
-      "max_hours_left": 0.5,
+      "max_minutes_left": 60,
+      "max_hours_left": 1.0,
       "enabled": true
     }
   ]

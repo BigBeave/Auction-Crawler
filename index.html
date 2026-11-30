@@ -651,13 +651,13 @@
 
     <!-- Category Filter Bar -->
     <div class="filter-bar" id="dealFilterBar">
-      <button class="filter-pill active" onclick="setDealFilter('ALL', this)">All Categories</button>
-      <button class="filter-pill" onclick="setDealFilter('UNDER_MELT', this)">🔥 ≤ 75% Melt Only</button>
-      <button class="filter-pill" onclick="setDealFilter('metal', this)">🥈 Silver &amp; Gold</button>
-      <button class="filter-pill" onclick="setDealFilter('guitar', this)">🎸 Guitars</button>
-      <button class="filter-pill" onclick="setDealFilter('luxury', this)">👜 Luxury (LV / Gucci / Coach / Prada / Rolex)</button>
-      <button class="filter-pill" onclick="setDealFilter('brand', this)">👕 Apparel (Lululemon / Alo / Homage / Nike)</button>
-      <button class="filter-pill" onclick="setDealFilter('bulk', this)">📦 Cards &amp; Jewelry Bulk Lots</button>
+      <button class="filter-pill active" onclick="setDealFilter('ALL', this)">All Categories (<span id="cntCatAll">0</span>)</button>
+      <button class="filter-pill" onclick="setDealFilter('UNDER_MELT', this)">🔥 ≤ 75% Melt Only (<span id="cntCatMelt">0</span>)</button>
+      <button class="filter-pill" onclick="setDealFilter('metal', this)">🥈 Silver &amp; Gold (<span id="cntCatMetal">0</span>)</button>
+      <button class="filter-pill" onclick="setDealFilter('guitar', this)">🎸 Guitars (<span id="cntCatGuitar">0</span>)</button>
+      <button class="filter-pill" onclick="setDealFilter('luxury', this)">👜 Luxury (<span id="cntCatLuxury">0</span>)</button>
+      <button class="filter-pill" onclick="setDealFilter('brand', this)">👕 Apparel &amp; Shoes (<span id="cntCatBrand">0</span>)</button>
+      <button class="filter-pill" onclick="setDealFilter('bulk', this)">📦 Bulk Lots (<span id="cntCatBulk">0</span>)</button>
     </div>
 
     <div class="deals-list" id="dealsContainer">
@@ -736,16 +736,16 @@
       </div>
       <div class="field">
         <label>Auto-Send Phone Alerts</label>
-        <select id="cfgAutoNtfy" onchange="syncFromDropdowns()">
+        <select id="cfgAutoNtfy" onchange="syncAutoNtfyDropdown()">
           <option value="false" selected>Muted / OFF (Dashboard Only)</option>
           <option value="true">Enabled (Send to Phone)</option>
         </select>
       </div>
       <div class="field">
         <label>Phone Alert Filter Mode</label>
-        <select id="cfgNtfyMode" onchange="syncFromDropdowns()">
+        <select id="cfgNtfyMode" onchange="syncNtfyModeDropdown()">
           <option value="under_melt_only" selected>🔥 ≤ 75% Melt Gold &amp; Silver Only</option>
-          <option value="all">🔔 All Categories (≤ 30m left · Metals ≤ 75% Melt)</option>
+          <option value="all">🔔 All Categories (Guitars / Luxury / Brands / Metals ≤ 75% Melt)</option>
         </select>
       </div>
     </div>
@@ -767,7 +767,7 @@
 <div class="toast" id="toastBox"></div>
 
 <script>
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.0.1';
 const CONTROL_TOPIC = 'robinhood_agentic_beavers_2026_ctrl';
 const FEED_TOPIC = 'robinhood_agentic_beavers_2026_feed';
 
@@ -776,21 +776,24 @@ const DEFAULT_RULES = [
   { id: 'sterling_silver', name: 'Sterling Silver (Marked)', query: 'sterling silver', category_type: 'metal', metal: 'silver', purity: 0.925, max_price: 300, max_minutes_left: 30, max_hours_left: 0.5, require_under_melt: true, max_melt_ratio: 0.75, enabled: true },
   { id: 'gold_24k', name: '24K Fine Gold', query: '24k gold', category_type: 'metal', metal: 'gold', purity: 0.999, max_price: 800, max_minutes_left: 30, max_hours_left: 0.5, require_under_melt: true, max_melt_ratio: 0.75, enabled: true },
   { id: 'gold_18k', name: '18K Solid Gold', query: '18k gold', category_type: 'metal', metal: 'gold', purity: 0.750, max_price: 600, max_minutes_left: 30, max_hours_left: 0.5, require_under_melt: true, max_melt_ratio: 0.75, enabled: true },
-  { id: 'lululemon', name: 'Lululemon', query: 'lululemon', category_type: 'brand', max_price: 25, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'alo_yoga', name: 'Alo Yoga', query: 'alo yoga', category_type: 'brand', max_price: 25, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'rolex', name: 'Rolex Watch', query: 'rolex', category_type: 'luxury', max_price: 1500, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'gucci', name: 'Gucci', query: 'gucci', category_type: 'luxury', max_price: 120, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'fender_guitar', name: 'Fender Guitar', query: 'fender guitar', category_type: 'guitar', max_price: 200, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'gibson_guitar', name: 'Gibson Guitar', query: 'gibson guitar', category_type: 'guitar', max_price: 350, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'alvarez_guitar', name: 'Alvarez Guitar', query: 'alvarez guitar', category_type: 'guitar', max_price: 120, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'dangelico_guitar', name: "D'Angelico Guitar", query: "d'angelico guitar", category_type: 'guitar', max_price: 220, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'louis_vuitton', name: 'Louis Vuitton', query: 'louis vuitton', category_type: 'luxury', max_price: 200, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'coach', name: 'Coach Bag / Leather', query: 'coach bag', category_type: 'luxury', max_price: 35, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'prada', name: 'Prada', query: 'prada', category_type: 'luxury', max_price: 120, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'homage', name: 'Homage Apparel', query: 'homage shirt', category_type: 'brand', max_price: 18, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
+  { id: 'gold_14k', name: '14K Solid Gold', query: '14k gold', category_type: 'metal', metal: 'gold', purity: 0.5833, max_price: 450, max_minutes_left: 30, max_hours_left: 0.5, require_under_melt: true, max_melt_ratio: 0.75, enabled: true },
+  { id: 'gold_10k', name: '10K Solid Gold', query: '10k gold', category_type: 'metal', metal: 'gold', purity: 0.4167, max_price: 350, max_minutes_left: 30, max_hours_left: 0.5, require_under_melt: true, max_melt_ratio: 0.75, enabled: true },
+  { id: 'fender_guitar', name: 'Fender Guitar', query: 'fender guitar', category_type: 'guitar', max_price: 200, max_minutes_left: 180, max_hours_left: 3.0, enabled: true },
+  { id: 'gibson_guitar', name: 'Gibson Guitar', query: 'gibson guitar', category_type: 'guitar', max_price: 350, max_minutes_left: 180, max_hours_left: 3.0, enabled: true },
+  { id: 'alvarez_guitar', name: 'Alvarez Guitar', query: 'alvarez guitar', category_type: 'guitar', max_price: 120, max_minutes_left: 180, max_hours_left: 3.0, enabled: true },
+  { id: 'dangelico_guitar', name: "D'Angelico Guitar", query: "d'angelico", category_type: 'guitar', max_price: 220, max_minutes_left: 180, max_hours_left: 3.0, enabled: true },
+  { id: 'acoustic_electric_guitar', name: 'Acoustic / Electric Guitar', query: 'guitar', category_type: 'guitar', max_price: 150, max_minutes_left: 60, max_hours_left: 1.0, enabled: true },
+  { id: 'rolex', name: 'Rolex Watch', query: 'rolex', category_type: 'luxury', max_price: 1500, max_minutes_left: 180, max_hours_left: 3.0, enabled: true },
+  { id: 'louis_vuitton', name: 'Louis Vuitton', query: 'louis vuitton', category_type: 'luxury', max_price: 200, max_minutes_left: 120, max_hours_left: 2.0, enabled: true },
+  { id: 'gucci', name: 'Gucci', query: 'gucci', category_type: 'luxury', max_price: 120, max_minutes_left: 120, max_hours_left: 2.0, enabled: true },
+  { id: 'prada', name: 'Prada', query: 'prada', category_type: 'luxury', max_price: 120, max_minutes_left: 120, max_hours_left: 2.0, enabled: true },
+  { id: 'coach', name: 'Coach Bag / Leather', query: 'coach', category_type: 'luxury', max_price: 35, max_minutes_left: 60, max_hours_left: 1.0, enabled: true },
+  { id: 'lululemon', name: 'Lululemon', query: 'lululemon', category_type: 'brand', max_price: 25, max_minutes_left: 60, max_hours_left: 1.0, enabled: true },
+  { id: 'alo_yoga', name: 'Alo Yoga', query: 'alo yoga', category_type: 'brand', max_price: 25, max_minutes_left: 60, max_hours_left: 1.0, enabled: true },
+  { id: 'homage', name: 'Homage Apparel', query: 'homage', category_type: 'brand', max_price: 18, max_minutes_left: 120, max_hours_left: 2.0, enabled: true },
   { id: 'nike', name: 'Nike / Air Jordan', query: 'nike', category_type: 'brand', max_price: 35, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'sports_cards_bulk', name: 'Trading / Sports Card Bulk Lot', query: 'sports cards lot', category_type: 'bulk', max_price: 45, max_minutes_left: 30, max_hours_left: 0.5, enabled: true },
-  { id: 'jewelry_bulk_lot', name: 'Jewelry Bulk Lot', query: 'jewelry lot', category_type: 'bulk', max_price: 50, max_minutes_left: 30, max_hours_left: 0.5, enabled: true }
+  { id: 'sports_cards_bulk', name: 'Trading / Sports Card Bulk Lot', query: 'sports cards', category_type: 'bulk', max_price: 45, max_minutes_left: 60, max_hours_left: 1.0, enabled: true },
+  { id: 'jewelry_bulk_lot', name: 'Jewelry Bulk Lot', query: 'jewelry lot', category_type: 'bulk', max_price: 50, max_minutes_left: 60, max_hours_left: 1.0, enabled: true }
 ];
 
 let goldSpot = 2740.00;
@@ -804,6 +807,7 @@ let scannerEnabled = true;
 let autoSendNtfy = false;
 let ntfyMode = 'under_melt_only';
 let sourcesEnabled = { goodwill: true, ebay: true };
+let lastUserActionTs = 0;
 
 function showToast(msg) {
   const box = document.getElementById('toastBox');
@@ -881,11 +885,12 @@ async function broadcastRemoteControlState() {
 }
 
 async function toggleMarketplaceSource(srcName) {
+  lastUserActionTs = Date.now();
   sourcesEnabled[srcName] = !sourcesEnabled[srcName];
   updateMasterPowerButtons();
 
   const cfg = buildConfigObject();
-  localStorage.setItem('auction_crawler_config_v1', JSON.stringify(cfg));
+  localStorage.setItem('auction_crawler_config_v2', JSON.stringify(cfg));
 
   let localOk = false;
   try {
@@ -907,11 +912,12 @@ async function toggleMarketplaceSource(srcName) {
 }
 
 async function toggleAutoSearch() {
+  lastUserActionTs = Date.now();
   scannerEnabled = !scannerEnabled;
   updateMasterPowerButtons();
 
   const cfg = buildConfigObject();
-  localStorage.setItem('auction_crawler_config_v1', JSON.stringify(cfg));
+  localStorage.setItem('auction_crawler_config_v2', JSON.stringify(cfg));
 
   let localOk = false;
   try {
@@ -936,11 +942,12 @@ async function toggleAutoSearch() {
 }
 
 async function togglePhoneAlerts() {
+  lastUserActionTs = Date.now();
   autoSendNtfy = !autoSendNtfy;
   updateMasterPowerButtons();
 
   const cfg = buildConfigObject();
-  localStorage.setItem('auction_crawler_config_v1', JSON.stringify(cfg));
+  localStorage.setItem('auction_crawler_config_v2', JSON.stringify(cfg));
 
   let localOk = false;
   try {
@@ -963,16 +970,27 @@ async function togglePhoneAlerts() {
   }
 }
 
-function syncFromDropdowns() {
+async function syncAutoNtfyDropdown() {
+  lastUserActionTs = Date.now();
   autoSendNtfy = document.getElementById('cfgAutoNtfy').value === 'true';
-  ntfyMode = document.getElementById('cfgNtfyMode').value || 'under_melt_only';
   updateMasterPowerButtons();
-  saveAllSettings();
-  broadcastRemoteControlState();
+  await saveAllSettings();
+  await broadcastRemoteControlState();
+}
+
+async function syncNtfyModeDropdown() {
+  lastUserActionTs = Date.now();
+  ntfyMode = document.getElementById('cfgNtfyMode').value || 'under_melt_only';
+  // Selecting 'All Categories' or '≤75% Melt Only' automatically enables Phone Alerts so it NEVER turns your top Phone Alerts button OFF!
+  autoSendNtfy = true;
+  updateMasterPowerButtons();
+  await saveAllSettings();
+  await broadcastRemoteControlState();
+  showToast(`🔔 Phone Alert Mode set to: ${ntfyMode === 'all' ? 'All Categories (Guitars, Luxury, Brands & Metals ≤75% Melt)' : '≤75% Melt Gold & Silver Only'}!`);
 }
 
 function loadLocalConfig() {
-  const saved = localStorage.getItem('auction_crawler_config_v1');
+  const saved = localStorage.getItem('auction_crawler_config_v2');
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
@@ -1024,7 +1042,7 @@ async function saveAllSettings() {
   });
 
   const cfg = buildConfigObject();
-  localStorage.setItem('auction_crawler_config_v1', JSON.stringify(cfg));
+  localStorage.setItem('auction_crawler_config_v2', JSON.stringify(cfg));
   document.getElementById('lastSyncLabel').textContent = `v${APP_VERSION} · ntfy: ${cfg.ntfy_topic}`;
 
   try {
@@ -1153,10 +1171,22 @@ function renderDeals() {
   document.getElementById('countGwSrc').textContent = gwTotal;
   document.getElementById('countEbaySrc').textContent = ebTotal;
 
-  let filtered = activeDeals;
+  let srcFiltered = activeDeals;
   if (currentSourceFilter !== 'ALL') {
-    filtered = filtered.filter(d => (d.source || 'goodwill') === currentSourceFilter);
+    srcFiltered = srcFiltered.filter(d => (d.source || 'goodwill') === currentSourceFilter);
   }
+
+  // Update per-category counts
+  const setCnt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setCnt('cntCatAll', srcFiltered.length);
+  setCnt('cntCatMelt', srcFiltered.filter(d => d.under_melt).length);
+  setCnt('cntCatMetal', srcFiltered.filter(d => d.category_type === 'metal').length);
+  setCnt('cntCatGuitar', srcFiltered.filter(d => d.category_type === 'guitar').length);
+  setCnt('cntCatLuxury', srcFiltered.filter(d => d.category_type === 'luxury').length);
+  setCnt('cntCatBrand', srcFiltered.filter(d => d.category_type === 'brand').length);
+  setCnt('cntCatBulk', srcFiltered.filter(d => d.category_type === 'bulk').length);
+
+  let filtered = srcFiltered;
   if (currentDealFilter === 'UNDER_MELT') {
     filtered = filtered.filter(d => d.under_melt);
   } else if (currentDealFilter !== 'ALL') {
@@ -1449,7 +1479,8 @@ async function sendDealAlertFromFeed(deal) {
 
 function applyIncomingData(data, sourceDesc) {
   const statusEl = document.getElementById('scanStatusLabel');
-  if (data.config) {
+  // Never overwrite local user toggle changes with a stale cloud feed snapshot within 90 seconds of a click
+  if (data.config && (Date.now() - lastUserActionTs > 90000)) {
     scannerEnabled = data.config.scanner_enabled !== undefined ? Boolean(data.config.scanner_enabled) : true;
     autoSendNtfy = Boolean(data.config.auto_send_ntfy);
     ntfyMode = data.config.ntfy_mode || 'under_melt_only';

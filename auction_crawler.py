@@ -124,13 +124,41 @@ DEFAULT_CONFIG = {
             "enabled": True
         },
         {
+            "id": "gold_14k",
+            "name": "14K Solid Gold",
+            "query": "14k gold",
+            "category_type": "metal",
+            "metal": "gold",
+            "purity": 0.5833,
+            "max_price": 450.0,
+            "max_minutes_left": 30,
+            "max_hours_left": 0.5,
+            "require_under_melt": True,
+            "max_melt_ratio": 0.75,
+            "enabled": True
+        },
+        {
+            "id": "gold_10k",
+            "name": "10K Solid Gold",
+            "query": "10k gold",
+            "category_type": "metal",
+            "metal": "gold",
+            "purity": 0.4167,
+            "max_price": 350.0,
+            "max_minutes_left": 30,
+            "max_hours_left": 0.5,
+            "require_under_melt": True,
+            "max_melt_ratio": 0.75,
+            "enabled": True
+        },
+        {
             "id": "lululemon",
             "name": "Lululemon",
             "query": "lululemon",
             "category_type": "brand",
             "max_price": 25.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 60,
+            "max_hours_left": 1.0,
             "enabled": True
         },
         {
@@ -139,8 +167,8 @@ DEFAULT_CONFIG = {
             "query": "alo yoga",
             "category_type": "brand",
             "max_price": 25.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 60,
+            "max_hours_left": 1.0,
             "enabled": True
         },
         {
@@ -149,8 +177,8 @@ DEFAULT_CONFIG = {
             "query": "rolex",
             "category_type": "luxury",
             "max_price": 1500.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 180,
+            "max_hours_left": 3.0,
             "enabled": True
         },
         {
@@ -159,8 +187,8 @@ DEFAULT_CONFIG = {
             "query": "gucci",
             "category_type": "luxury",
             "max_price": 120.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 120,
+            "max_hours_left": 2.0,
             "enabled": True
         },
         {
@@ -169,8 +197,8 @@ DEFAULT_CONFIG = {
             "query": "fender guitar",
             "category_type": "guitar",
             "max_price": 200.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 180,
+            "max_hours_left": 3.0,
             "enabled": True
         },
         {
@@ -179,8 +207,8 @@ DEFAULT_CONFIG = {
             "query": "gibson guitar",
             "category_type": "guitar",
             "max_price": 350.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 180,
+            "max_hours_left": 3.0,
             "enabled": True
         },
         {
@@ -189,18 +217,28 @@ DEFAULT_CONFIG = {
             "query": "alvarez guitar",
             "category_type": "guitar",
             "max_price": 120.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 180,
+            "max_hours_left": 3.0,
             "enabled": True
         },
         {
             "id": "dangelico_guitar",
             "name": "D'Angelico Guitar",
-            "query": "d'angelico guitar",
+            "query": "d'angelico",
             "category_type": "guitar",
             "max_price": 220.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 180,
+            "max_hours_left": 3.0,
+            "enabled": True
+        },
+        {
+            "id": "acoustic_electric_guitar",
+            "name": "Acoustic / Electric Guitar",
+            "query": "guitar",
+            "category_type": "guitar",
+            "max_price": 150.0,
+            "max_minutes_left": 60,
+            "max_hours_left": 1.0,
             "enabled": True
         },
         {
@@ -209,18 +247,18 @@ DEFAULT_CONFIG = {
             "query": "louis vuitton",
             "category_type": "luxury",
             "max_price": 200.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 120,
+            "max_hours_left": 2.0,
             "enabled": True
         },
         {
             "id": "coach",
             "name": "Coach Bag / Leather",
-            "query": "coach bag",
+            "query": "coach",
             "category_type": "luxury",
             "max_price": 35.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 60,
+            "max_hours_left": 1.0,
             "enabled": True
         },
         {
@@ -229,18 +267,18 @@ DEFAULT_CONFIG = {
             "query": "prada",
             "category_type": "luxury",
             "max_price": 120.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 120,
+            "max_hours_left": 2.0,
             "enabled": True
         },
         {
             "id": "homage",
             "name": "Homage Apparel",
-            "query": "homage shirt",
+            "query": "homage",
             "category_type": "brand",
             "max_price": 18.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 120,
+            "max_hours_left": 2.0,
             "enabled": True
         },
         {
@@ -256,11 +294,11 @@ DEFAULT_CONFIG = {
         {
             "id": "sports_cards_bulk",
             "name": "Trading / Sports Card Bulk Lot",
-            "query": "sports cards lot",
+            "query": "sports cards",
             "category_type": "bulk",
             "max_price": 45.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 60,
+            "max_hours_left": 1.0,
             "enabled": True
         },
         {
@@ -269,8 +307,8 @@ DEFAULT_CONFIG = {
             "query": "jewelry lot",
             "category_type": "bulk",
             "max_price": 50.0,
-            "max_minutes_left": 30,
-            "max_hours_left": 0.5,
+            "max_minutes_left": 60,
+            "max_hours_left": 1.0,
             "enabled": True
         }
     ]
@@ -336,9 +374,21 @@ def publish_live_feed_to_cloud(snapshot):
     receive real-time updates in <1 second with zero GitHub Actions builds.
     """
     try:
+        # Allocate generous slice + ensure every active category is represented in the cloud feed
+        all_deals = snapshot["state"].get("deals", [])
+        by_cat = {}
+        for d in all_deals:
+            c = d.get("category_type", "other")
+            by_cat.setdefault(c, []).append(d)
+        balanced_deals = []
+        # Guarantee up to 25 deals per category_type so high-volume Nike/Lululemon never crowd out Guitars/Luxury/Metals
+        for c, clist in by_cat.items():
+            balanced_deals.extend(clist[:25])
+        balanced_deals.sort(key=lambda d: (0 if d.get("under_melt") else 1, d.get("hours_left", 99)))
+
         compact = {
             "state": {
-                "app_version": STATE.get("app_version", "3.0.0"),
+                "app_version": STATE.get("app_version", "3.0.1"),
                 "gold_spot": snapshot["state"].get("gold_spot"),
                 "silver_spot": snapshot["state"].get("silver_spot"),
                 "last_scan_time": snapshot["state"].get("last_scan_time"),
@@ -346,13 +396,14 @@ def publish_live_feed_to_cloud(snapshot):
                 "purged_count": snapshot["state"].get("purged_count"),
                 "goodwill_count": snapshot["state"].get("goodwill_count", 0),
                 "ebay_count": snapshot["state"].get("ebay_count", 0),
-                "deals": snapshot["state"].get("deals", [])[:75]
+                "deals": balanced_deals[:120]
             },
             "config": {
                 "scanner_enabled": snapshot["config"].get("scanner_enabled"),
                 "auto_send_ntfy": snapshot["config"].get("auto_send_ntfy"),
                 "ntfy_mode": snapshot["config"].get("ntfy_mode"),
-                "sources": snapshot["config"].get("sources", {"goodwill": True, "ebay": True})
+                "sources": snapshot["config"].get("sources", {"goodwill": True, "ebay": True}),
+                "config_ts": snapshot["config"].get("config_ts", int(time.time() * 1000))
             }
         }
         req = urllib.request.Request(
@@ -410,10 +461,14 @@ def check_remote_control():
                 cfg["sources"] = latest_cmd["sources"]
                 changed = True
             if changed:
+                cfg["config_ts"] = int(latest_cmd.get("ts") or int(time.time() * 1000))
                 save_config(cfg)
+                snapshot = {"state": STATE, "config": cfg}
+                save_json_file(LATEST_DEALS_PATH, snapshot)
+                publish_live_feed_to_cloud(snapshot)
                 print(
                     f"[REMOTE CTRL] Synced from iPhone/Web -> Auto-Search: {cfg.get('scanner_enabled')} "
-                    f"| Phone Alerts: {cfg.get('auto_send_ntfy')} | Sources: {cfg.get('sources')}"
+                    f"| Phone Alerts: {cfg.get('auto_send_ntfy')} | Mode: {cfg.get('ntfy_mode')} | Sources: {cfg.get('sources')}"
                 )
     except Exception:
         pass
@@ -568,7 +623,7 @@ def parse_weight_and_melt(title, rule=None, item_id=None, end_timestamp_ms=0, so
             metal = "silver"
 
     if metal == "gold":
-        if "24k" in t or "999" in t:
+        if "24k" in t or "999 gold" in t or "999 fine gold" in t:
             purity = 0.999
         elif "22k" in t or "916" in t:
             purity = 0.9167
@@ -591,6 +646,15 @@ def parse_weight_and_melt(title, rule=None, item_id=None, end_timestamp_ms=0, so
             purity = 0.800
         elif not purity:
             purity = 0.925
+
+    # Only compute melt value for metal/bulk categories or when title explicitly contains precious metal hallmarks
+    is_precious_item = (rule and rule.get("category_type") in ("metal", "bulk")) or any(
+        hm in t for hm in ["925", "sterling", "10k", "14k", "18k", "22k", "24k", "fine silver", "fine gold", ".999"]
+    )
+    if not is_precious_item:
+        grams = 0.0
+        metal = None
+        purity = None
 
     troy_oz = grams / 31.1034768 if grams > 0 else 0.0
     melt_value = 0.0
@@ -1041,12 +1105,22 @@ def run_scan_cycle():
                 under_melt = False
                 deal_reason = ""
 
-                if rule.get("category_type") == "metal" or melt_val > 0:
+                if rule.get("category_type") == "metal":
                     if melt_val > 0 and current_price <= melt_val * max_ratio:
                         under_melt = True
                         pct_melt = (current_price / melt_val) * 100.0
                         discount_pct = 100.0 - pct_melt
                         deal_reason = f"🔥 {pct_melt:.0f}% OF MELT ({discount_pct:.0f}% OFF | ${current_price:.2f} vs ${melt_val:.2f} Melt)"
+                    else:
+                        continue
+                elif melt_val > 0:
+                    if current_price <= melt_val * max_ratio:
+                        under_melt = True
+                        pct_melt = (current_price / melt_val) * 100.0
+                        discount_pct = 100.0 - pct_melt
+                        deal_reason = f"🔥 {pct_melt:.0f}% OF MELT ({discount_pct:.0f}% OFF | ${current_price:.2f} vs ${melt_val:.2f} Melt)"
+                    elif rule.get("category_type") == "bulk":
+                        deal_reason = f"Under ${max_price:.0f} Bulk Lot"
                     else:
                         continue
                 else:
@@ -1116,12 +1190,22 @@ def run_scan_cycle():
                 under_melt = False
                 deal_reason = ""
 
-                if rule.get("category_type") == "metal" or melt_val > 0:
+                if rule.get("category_type") == "metal":
                     if melt_val > 0 and current_price <= melt_val * max_ratio:
                         under_melt = True
                         pct_melt = (current_price / melt_val) * 100.0
                         discount_pct = 100.0 - pct_melt
                         deal_reason = f"🔥 {pct_melt:.0f}% OF MELT ({discount_pct:.0f}% OFF | ${current_price:.2f} vs ${melt_val:.2f} Melt)"
+                    else:
+                        continue
+                elif melt_val > 0:
+                    if current_price <= melt_val * max_ratio:
+                        under_melt = True
+                        pct_melt = (current_price / melt_val) * 100.0
+                        discount_pct = 100.0 - pct_melt
+                        deal_reason = f"🔥 {pct_melt:.0f}% OF MELT ({discount_pct:.0f}% OFF | ${current_price:.2f} vs ${melt_val:.2f} Melt)"
+                    elif rule.get("category_type") == "bulk":
+                        deal_reason = f"Under ${max_price:.0f} Bulk Lot"
                     else:
                         continue
                 else:
@@ -1176,13 +1260,14 @@ def run_scan_cycle():
                 print("[*] Phone Alerts muted mid-cycle; stopping alert dispatch immediately.")
                 break
             item_id = deal_obj["item_id"]
+            rule_max_h = float(deal_obj.get("max_hours_left", 3.0))
             if ntfy_mode == "under_melt_only":
                 should_push = bool(deal_obj["under_melt"])
             else:
                 if deal_obj["category_type"] == "metal" or deal_obj.get("melt_value", 0) > 0:
                     should_push = bool(deal_obj["under_melt"] and deal_obj["current_price"] <= deal_obj["melt_value"] * 0.75)
                 else:
-                    should_push = deal_obj["hours_left"] <= 0.5
+                    should_push = deal_obj["hours_left"] <= rule_max_h
 
             if should_push and item_id not in alerted:
                 if send_ntfy_alert(deal_obj, ntfy_topic):
