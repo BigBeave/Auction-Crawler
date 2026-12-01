@@ -6,7 +6,7 @@
   "global_max_hours_left": 0.5,
   "max_melt_ratio": 0.75,
   "scan_interval_seconds": 180,
-  "auto_send_ntfy": true,
+  "auto_send_ntfy": false,
   "ntfy_mode": "all",
   "sources": {
     "goodwill": true,
@@ -38,7 +38,11 @@
     "ps4",
     "wii",
     "nintendo",
-    "first act"
+    "first act",
+    "controller",
+    "rock band",
+    "rockband",
+    "harmonix"
   ],
   "rules": [
     {
@@ -286,5 +290,5 @@
       "enabled": true
     }
   ],
-  "config_ts": 1796082786771
+  "config_ts": 1796083843824
 }

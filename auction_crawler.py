@@ -154,7 +154,8 @@ DEFAULT_CONFIG = {
         "broken", "for parts", "empty box", "box only", "replica", "faux",
         "epns", "silverplate", "silver plated", "gold plated", "gold tone",
         "silver tone", "gold filled", "vermeil", "plated", "clad",
-        "hero", "guitar hero", "xbox", "playstation", "ps2", "ps3", "ps4", "wii", "nintendo", "first act"
+        "hero", "guitar hero", "xbox", "playstation", "ps2", "ps3", "ps4", "wii", "nintendo", "first act",
+        "controller", "rock band", "rockband", "harmonix"
     ],
     "rules": [
         {
