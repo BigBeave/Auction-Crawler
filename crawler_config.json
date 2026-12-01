@@ -6,8 +6,8 @@
   "global_max_hours_left": 0.5,
   "max_melt_ratio": 0.75,
   "scan_interval_seconds": 180,
-  "auto_send_ntfy": false,
-  "ntfy_mode": "under_melt_only",
+  "auto_send_ntfy": true,
+  "ntfy_mode": "all",
   "sources": {
     "goodwill": true,
     "ebay": true
@@ -28,7 +28,17 @@
     "gold filled",
     "vermeil",
     "plated",
-    "clad"
+    "clad",
+    "hero",
+    "guitar hero",
+    "xbox",
+    "playstation",
+    "ps2",
+    "ps3",
+    "ps4",
+    "wii",
+    "nintendo",
+    "first act"
   ],
   "rules": [
     {
@@ -275,5 +285,6 @@
       "max_hours_left": 1.0,
       "enabled": true
     }
-  ]
+  ],
+  "config_ts": 1796082786771
 }

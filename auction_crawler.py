@@ -153,7 +153,8 @@ DEFAULT_CONFIG = {
     "exclude_keywords": [
         "broken", "for parts", "empty box", "box only", "replica", "faux",
         "epns", "silverplate", "silver plated", "gold plated", "gold tone",
-        "silver tone", "gold filled", "vermeil", "plated", "clad"
+        "silver tone", "gold filled", "vermeil", "plated", "clad",
+        "hero", "guitar hero", "xbox", "playstation", "ps2", "ps3", "ps4", "wii", "nintendo", "first act"
     ],
     "rules": [
         {
@@ -513,12 +514,16 @@ def check_remote_control():
 
 
 def purge_expired_auctions():
-    """Immediately purges any auction whose end_timestamp_ms <= current UTC time."""
+    """Immediately purges any auction whose end_timestamp_ms <= current UTC time or matches excluded keywords."""
     now_ms = int(time.time() * 1000)
+    cfg = load_config()
+    excludes = [w.lower() for w in cfg.get("exclude_keywords", [])]
     before_count = len(STATE["deals"])
     STATE["deals"] = [
         d for d in STATE["deals"]
-        if d.get("end_timestamp_ms", 0) > now_ms and d.get("hours_left", 0) > 0
+        if d.get("end_timestamp_ms", 0) > now_ms
+        and d.get("hours_left", 0) > 0
+        and not any(bad in str(d.get("title", "")).lower() for bad in excludes)
     ]
     removed_deals = before_count - len(STATE["deals"])
 
