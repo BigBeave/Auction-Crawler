@@ -767,7 +767,9 @@
 <div class="toast" id="toastBox"></div>
 
 <script>
-const APP_VERSION = '3.0.1';
+const APP_VERSION = '3.0.2';
+const GIST_API_URL = 'https://api.github.com/gists/51c4bd14459ffb2a4fed8c702c953e25';
+const GIST_RAW_URL = 'https://gist.githubusercontent.com/BigBeave/51c4bd14459ffb2a4fed8c702c953e25/raw/auction_crawler_feed.json';
 const CONTROL_TOPIC = 'robinhood_agentic_beavers_2026_ctrl';
 const FEED_TOPIC = 'robinhood_agentic_beavers_2026_feed';
 
@@ -1479,8 +1481,9 @@ async function sendDealAlertFromFeed(deal) {
 
 function applyIncomingData(data, sourceDesc) {
   const statusEl = document.getElementById('scanStatusLabel');
-  // Never overwrite local user toggle changes with a stale cloud feed snapshot within 90 seconds of a click
-  if (data.config && (Date.now() - lastUserActionTs > 90000)) {
+  // Only adopt remote config if the user hasn't explicitly saved/toggled settings on this device recently
+  const hasLocalSaved = Boolean(localStorage.getItem('auction_crawler_config_v2'));
+  if (data.config && !hasLocalSaved && (Date.now() - lastUserActionTs > 90000)) {
     scannerEnabled = data.config.scanner_enabled !== undefined ? Boolean(data.config.scanner_enabled) : true;
     autoSendNtfy = Boolean(data.config.auto_send_ntfy);
     ntfyMode = data.config.ntfy_mode || 'under_melt_only';
@@ -1508,28 +1511,35 @@ async function loadDealsFeed() {
     }
   } catch (e) {}
 
-  // 2. Cloud Live Feed Bridge (instant sync on iPhone PWA / GitHub Pages with zero GitHub Actions builds!)
+  // 2. Primary iPhone / Web Cloud Feed: GitHub Gist Raw JSON (unlimited payload size, <1s response, zero GitHub Actions builds!)
   try {
-    const resp = await fetch(`https://ntfy.sh/${FEED_TOPIC}/json?poll=1&since=30m`);
+    const resp = await fetch(GIST_RAW_URL + '?cb=' + Date.now());
     if (resp.ok) {
-      const text = await resp.text();
-      const lines = text.trim().split('\n').filter(Boolean);
-      for (let i = lines.length - 1; i >= 0; i--) {
-        try {
-          const msg = JSON.parse(lines[i]);
-          if (msg.event === 'message' && msg.message) {
-            const data = JSON.parse(msg.message);
-            if (data.state && data.state.deals) {
-              applyIncomingData(data, 'Cloud Feed synced');
-              return;
-            }
-          }
-        } catch (innerErr) {}
+      const data = await resp.json();
+      if (data.state && data.state.deals) {
+        applyIncomingData(data, 'Live Cloud Feed synced');
+        return;
       }
     }
   } catch (e) {}
 
-  // 3. Static Fallback: Load latest_deals.json from same directory
+  // 3. Secondary Gist API Fallback
+  try {
+    const resp = await fetch(GIST_API_URL + '?cb=' + Date.now());
+    if (resp.ok) {
+      const gist = await resp.json();
+      const rawContent = gist.files && gist.files['auction_crawler_feed.json'] && gist.files['auction_crawler_feed.json'].content;
+      if (rawContent) {
+        const data = JSON.parse(rawContent);
+        if (data.state && data.state.deals) {
+          applyIncomingData(data, 'Live Cloud Feed synced');
+          return;
+        }
+      }
+    }
+  } catch (e) {}
+
+  // 4. Static Fallback: Load latest_deals.json from same directory
   try {
     const resp = await fetch('latest_deals.json?cb=' + Date.now());
     if (resp.ok) {
